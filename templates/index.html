@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Chat with PDF AI</title>
+    <style>
+     
+        body { font-family: Arial, sans-serif; background: #f2fbf8; color: #132a26; margin: 0; padding: 40px 16px; display: flex; justify-content: center; }
+        .wrap { width: 100%; max-width: 860px;max-height: 360; }
+        .header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+        .logo { background: #0d9488; color: #fff; font-weight: bold; width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+        .header h1 { font-size: 19px; margin: 0 0 2px 0; font-weight: 700; color: #111827; }
+        .header p { font-size: 12px; color: #6b7280; margin: 0; }
+        .card { background: #fff; border: 1px solid #eef0f5; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); overflow: hidden; }
+        
+        /* Upload View */
+        .upload { padding: 60px 32px; text-align: center; }
+        .arrow { font-size: 26px; color: #0d9488; background: #ccfbf1; width: 48px; height: 48px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+        .upload h2 { font-size: 18px; margin: 0 0 6px 0; color: #111827; }
+        .upload p { font-size: 12px; color: #6b7280; margin: 0 0 20px 0; }
+        .file-box { border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px; max-width: 320px; margin: 0 auto 16px; background: #fafafa; }
+        .file-box input { width: 100%; font-size: 13px; }
+        .btn-primary { background: #0d9488; color: #fff; border: none; padding: 10px 22px; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer; }
+
+        /* Chat View */
+        .chat-top { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; border-bottom: 1px solid #f1f3f8; }
+        .doc-info { display: flex; align-items: center; gap: 10px; }
+        .pdf-pill { background: #fee2e2; color: #dc2626; font-size: 11px; font-weight: bold; padding: 4px 8px; border-radius: 6px; }
+        .doc-title { font-size: 13px; font-weight: bold; color: #111827; }
+        .doc-status { font-size: 11px; color: #10b981; }
+        .btn-new { background: #f3f4f6; color: #374151; border: none; padding: 6px 12px; border-radius: 6px; font-size: 11px; font-weight: bold; cursor: pointer; }
+        .chat-box { height: 400px; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+        .msg-you { align-self: flex-end; background:#0d9488; color: #fff; padding: 12px 18px; border-radius: 14px 14px 2px 14px; font-size: 13px; max-width: 80%; }
+        .msg-ai { align-self: flex-start; background: #f1f3f7; color: #1f2937; padding: 14px 18px; border-radius: 14px 14px 14px 2px; font-size: 13px; line-height: 1.5; white-space: pre-wrap; max-width: 85%; }
+        .chat-bar { display: flex; gap: 10px; padding: 12px 16px; border-top: 1px solid #f1f3f8; }
+        .chat-bar input { flex: 1; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px 14px; font-size: 13px; outline: none; }
+        .chat-bar input:focus { border-color: #0d9488; }
+        .footer-note { font-size: 11px; color: #9ca3af; text-align: center; margin-top: 16px; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="header">
+        <div class="logo">PDF</div>
+        <div>
+            <h1>Chat with PDF</h1>
+            <p>Ask questions. Understand documents.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        {% if not pdf_name %}
+            <!-- Upload view -->
+            <div class="upload">
+                <div class="arrow">↑</div>
+                <h2>Upload your document</h2>
+                <p>Choose a PDF and start asking questions.</p>
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="file-box">
+                        <input type="file" name="pdf" accept=".pdf" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Upload PDF</button>
+                </form>
+            </div>
+        {% else %}
+            <!-- Chat view -->
+            <div class="chat-top">
+                <div class="doc-info">
+                    <div class="pdf-pill">PDF</div>
+                    <div>
+                        <div class="doc-title">{{ pdf_name }}</div>
+                        <div class="doc-status">Document ready</div>
+                    </div>
+                </div>
+                <form method="POST">
+                    <button type="submit" name="reset" class="btn-new">New PDF</button>
+                </form>
+            </div>
+
+            <div class="chat-box">
+                {% for role, text in chat_history %}
+                    <div class="{{ 'msg-you' if role == 'You' else 'msg-ai' }}">{{ text }}</div>
+                {% endfor %}
+            </div>
+
+            <form method="POST" class="chat-bar">
+                <input type="text" name="question" placeholder="Ask a question about your PDF..." required autocomplete="off">
+                <button type="submit" class="btn-primary">Send ↑</button>
+            </form>
+        {% endif %}
+    </div>
+
+    <div class="footer-note">AI responses may contain errors. Verify important information.</div>
+</div>
+</body>
+</html>
